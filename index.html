@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" data-theme="dusk" data-motion="running">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#292b25">
+  <script>
+    // Restore the reading light before styles and content are painted.
+    (() => {
+      let theme = 'dusk';
+      try {
+        const saved = JSON.parse(localStorage.getItem('margin-genrec-reading-settings') || 'null');
+        if (saved?.theme === 'light' || saved?.theme === 'paper') theme = 'light';
+      } catch {}
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+      document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f4f1e7' : '#292b25';
+    })();
+  </script>
+  <meta name="description" content="An interactive, plain-English guide to GenRec: how Netflix turns language models into recommendation rankers. Explore the architecture, training, and evidence.">
+  <title>GenRec, unpacked — Margin</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/fonts/newsreader-regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="context-lab.css">
+  <link rel="stylesheet" href="experience.css">
+  <link rel="stylesheet" href="serving-lab.css">
+  <link rel="stylesheet" href="themes.css">
+  <script src="app.js" defer></script>
+  <script src="experience.js" defer></script>
+  <script src="visual-labs.js" defer></script>
+  <script src="context-lab.js" defer></script>
+  <script src="serving-lab.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 5h5v5m0-5L9 15m1-10H5v14h14v-5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1m0-14c3-2 6-2 9-1v14c-3-1-6-1-9 1V6Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.5A8.5 8.5 0 0 1 10.5 3a8.5 8.5 0 1 0 10 10.5Z"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M8 19h8"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7V5Z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 17l9 5 9-5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page-progress" aria-hidden="true"><span id="page-progress"></span></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Reading guide">
+    <a class="brand" href="#overview" aria-label="Margin, back to overview"><span class="brand-mark"><i></i><i></i><i></i></span><span>margin<span class="brand-dot">.</span></span></a>
+    <p class="brand-caption">Research you can see. And feel.</p>
+    <div class="edition"><span class="edition-square"></span> THE PAPER SERIES <span>№ 001</span></div>
+    <div class="sidebar-paper"><span class="netflix-n">N</span><div><strong>GenRec</strong><span>Netflix Research · 2026</span></div></div>
+    <div class="nav-label">IN THIS EXPLAINER</div>
+    <nav class="chapter-nav" aria-label="Chapters">
+      <a class="active" href="#overview" aria-current="location"><span>00</span>The living system<i></i></a>
+      <a href="#problem"><span>01</span>Why a new ranker?<i></i></a>
+      <a href="#architecture"><span>02</span>Inside GenRec<i></i></a>
+      <a href="#training"><span>03</span>Learning to recommend<i></i></a>
+      <a href="#context"><span>04</span>Less context, more signal<i></i></a>
+      <a href="#results"><span>05</span>What the results say<i></i></a>
+      <a href="#takeaways"><span>06</span>The bigger picture<i></i></a>
+    </nav>
+    <button class="glossary-button" data-open-glossary><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>A little glossary<span>↗</span></button>
+    <div class="sidebar-bottom">
+      <div class="journey-label"><span>YOUR READING JOURNEY</span><span id="reading-percent">0%</span></div>
+      <div class="journey-track"><span id="journey-progress"></span></div>
+      <p>One idea at a time.</p>
+      <a class="source-link" href="GenRec-%20An%20LLM-Backed%20Recommendation%20Ranker%20at%20Netflix.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>Read the original paper</a>
+    </div>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Close chapter menu" hidden></button>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <button class="icon-button mobile-menu" id="menu-toggle" aria-label="Open chapter menu" aria-expanded="false" aria-controls="sidebar"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></button>
+      <div class="breadcrumb"><span>Research, unpacked</span><span>/</span><strong>GenRec</strong></div>
+      <div class="topbar-actions">
+        <div class="theme-picker" role="group" aria-label="Reading theme">
+          <button type="button" data-reading-theme="light" aria-pressed="false" title="Light: warm linen and sage"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>Light</span></button>
+          <button type="button" data-reading-theme="dusk" aria-pressed="true" title="Dusk: soft olive and charcoal"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span>Dusk</span></button>
+        </div>
+        <button id="motion-toggle" class="motion-toggle" aria-pressed="true" aria-label="Pause all motion"><span></span><span id="motion-label">Motion on</span></button>
+        <span class="reading-time"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>15 min exploration</span>
+        <div class="settings-wrap">
+          <button class="reading-settings" id="settings-toggle" aria-label="Reading settings" aria-expanded="false" aria-controls="reading-settings"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-type"/></svg><span>Reading settings</span></button>
+          <div class="settings-panel" id="reading-settings" hidden>
+            <strong>Make yourself comfortable</strong>
+            <p>Text size and detail, to suit your reading.</p>
+            <label for="text-size">Text size <output id="text-size-label">100%</output></label>
+            <input id="text-size" type="range" min="100" max="120" step="10" value="100">
+            <label class="switch-label" for="technical-mode"><span>Show technical notes</span><input id="technical-mode" type="checkbox" role="switch"></label>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero chapter" id="overview" aria-labelledby="hero-title">
+        <div class="experience-heading">
+          <div><p class="eyebrow">NETFLIX RESEARCH · GENREC · 2026</p><h1 id="hero-title">Your next watch,<br><em>decoded.</em></h1></div>
+          <div class="experience-intro"><p>GenRec reads a viewing history as language, then scores Netflix’s catalog. <strong>What happens when a mystery fan becomes a comfort watcher?</strong></p><button class="button button-primary" id="hero-experiment">Try a comfort watcher<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><span class="experience-note">Change one story. Follow the consequence.</span></div>
+        </div>
+
+        <div class="system-lab" id="system-lab" aria-label="Interactive recommendation pipeline" role="group">
+          <div class="system-topline"><span class="experiment-label"><span></span>ONE RECOMMENDATION REQUEST</span><span class="system-live"><i></i><span id="system-run-state">LIVE SIMULATION</span></span></div>
+          <div class="system-profile-row"><div><span class="small-eyebrow">START WITH A DIFFERENT STORY</span><div class="system-profiles" role="group" aria-label="Example viewing history"><button data-live-profile="mystery" aria-pressed="true"><span>◈</span>Mysteries</button><button data-live-profile="scifi" aria-pressed="false"><span>✳</span>Sci-fi</button><button data-live-profile="comfort" aria-pressed="false"><span>◒</span>Comfort</button></div></div><p>Click a watched title to remove its signal.<br><span>The rankings respond to your changes.</span></p></div>
+
+          <div class="system-transport"><div class="transport-buttons"><button id="system-play" class="transport-primary" aria-label="Pause pipeline animation"><span id="system-play-icon" aria-hidden="true">Ⅱ</span><span id="system-play-label">Pause</span></button><button id="system-prev" aria-label="Previous pipeline stage">←<span>Back</span></button><button id="system-next" aria-label="Next pipeline stage"><span>Step</span>→</button><button id="system-reset" aria-label="Replay the pipeline"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Replay</span></button></div><label class="speed-control" for="system-speed">SPEED <select id="system-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><span class="simulation-note">A working visual analogy, not Netflix’s model.</span></div>
+
+          <div class="system-viewport" id="system-viewport">
+            <div class="system-glow system-glow-one"></div><div class="system-glow system-glow-two"></div>
+            <svg id="system-svg" class="system-svg" viewBox="0 0 1000 340" fill="none" aria-hidden="true">
+              <defs><linearGradient id="signal-gradient"><stop stop-color="#d6b18a"/><stop offset=".5" stop-color="#8dcac0"/><stop offset="1" stop-color="#d0dda4"/></linearGradient><filter id="packet-glow"><feGaussianBlur stdDeviation="3"/></filter><pattern id="system-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#9ba68f" opacity=".12"/></pattern></defs>
+              <rect width="1000" height="340" fill="url(#system-grid)"/>
+              <g id="system-paths"></g><g id="system-packet-trails"></g><g id="system-packets"></g>
+              <g class="model-architecture" id="model-architecture">
+                <ellipse class="model-halo" cx="560" cy="178" rx="108" ry="82" stroke="#a7b993" stroke-opacity=".14" stroke-dasharray="2 6"/>
+                <ellipse cx="560" cy="178" rx="89" ry="62" stroke="#a7b993" stroke-opacity=".13"/>
+                <g class="model-slab slab-bottom"><path d="m485 214 75-36 75 36-75 37Z" fill="#333e32" stroke="#91a97d" stroke-opacity=".6"/><path d="m485 214 75 37 75-37v11l-75 37-75-37Z" fill="#202c25" stroke="#6f8962" stroke-opacity=".45"/></g>
+                <g class="model-slab slab-middle"><path d="m485 182 75-36 75 36-75 37Z" fill="#344337" stroke="#9ebd91" stroke-opacity=".65"/><path d="m485 182 75 37 75-37v11l-75 37-75-37Z" fill="#243328" stroke="#82a370" stroke-opacity=".55"/></g>
+                <g class="model-slab slab-top"><path d="m485 150 75-36 75 36-75 37Z" fill="#3d5140" stroke="#c5d6ad" stroke-opacity=".85"/><path d="m485 150 75 37 75-37v11l-75 37-75-37Z" fill="#2c3b2c" stroke="#a4be89" stroke-opacity=".65"/><path d="m511 150 49-23 49 23-49 24Z" stroke="#c5d6ad" stroke-opacity=".4"/><path d="m535 150 25-12 25 12-25 12Z" fill="#bed39b" fill-opacity=".25" stroke="#d0e1b2" stroke-opacity=".75"/></g>
+                <g class="model-neurons"><circle cx="510" cy="150" r="3"/><circle cx="535" cy="138" r="3"/><circle cx="560" cy="126" r="3"/><circle cx="585" cy="138" r="3"/><circle cx="610" cy="150" r="3"/><circle cx="585" cy="163" r="3"/><circle cx="560" cy="175" r="3"/><circle cx="535" cy="163" r="3"/></g>
+              </g>
+            </svg>
+            <div class="system-history-node"><div class="node-overline"><span>01</span> YOUR HISTORY</div><div id="live-history" class="live-history"></div><span class="node-footnote" id="history-signal-count">3 signals selected</span></div>
+            <button class="system-context-node system-node-button" data-system-inspect="1" aria-label="Inspect context engineering"><span class="node-overline"><span>02</span> CONTEXT</span><div class="context-mini-tokens" id="context-mini-tokens" aria-hidden="true"></div><strong>History → language</strong><small>A compact story</small></button>
+            <button class="system-model-node system-node-button" data-system-inspect="2" aria-label="Inspect the model representation"><strong>LLM backbone</strong><span>READS THE CONTEXT</span><div id="live-vector" class="model-state-readout"></div></button>
+            <button class="system-head-node system-node-button" data-system-inspect="3" aria-label="Inspect the catalog-aware scoring head"><span class="head-symbol" aria-hidden="true">φ</span><strong>Catalog<br>scoring head</strong><small>h + item embeddings</small></button>
+            <div class="system-output-node"><div class="node-overline"><span>04</span> YOUR NEXT WATCH</div><div class="output-request-state" id="output-request-state">Current example</div><div class="live-ranking" id="live-ranking"></div><span class="node-footnote">4 of 6 items · normalized toy scores</span></div>
+          </div>
+
+          <div class="system-stages" role="group" aria-label="Inspect a pipeline stage"><button data-system-stage="0" aria-pressed="true"><span>01</span>Read the history<i></i></button><button data-system-stage="1" aria-pressed="false"><span>02</span>Build the context<i></i></button><button data-system-stage="2" aria-pressed="false"><span>03</span>Encode the meaning<i></i></button><button data-system-stage="3" aria-pressed="false"><span>04</span>Score the catalog<i></i></button></div>
+          <div class="system-caption system-inspector"><div class="system-inspector-copy"><div class="inspector-heading"><span>INSIDE THIS STEP</span><span id="system-stage-counter">01 / 04</span></div><p id="system-explanation">Viewing events carry clues about a member’s preferences. Follow them into the context.</p></div><div id="system-evidence" class="system-evidence"></div></div>
+          <div class="system-outcome"><div><span class="outcome-label" id="system-outcome-label">YOUR FIRST EXPERIMENT</span><p id="system-outcome-text" role="status">Switch to Comfort. Predict which title will climb before the scores arrive.</p></div><button id="system-transfer" class="text-button">Inspect these scores<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+        </div>
+        <noscript><p class="margin-note">Enable JavaScript to animate the pipeline. GenRec transforms history into text, encodes it once, then scores items from its catalog.</p></noscript>
+        <div class="paper-credit"><span class="paper-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg></span><p>Based on <cite>GenRec: An LLM-Backed Recommendation Ranker at Netflix</cite><span>Ying Li et al. · 9 pages · arXiv:2608.10257v2</span></p><a href="#results" aria-label="Jump to the paper’s results"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></div>
+        <div class="headline-stats">
+          <div><span class="stat-value">40<span>×</span></span><p>fewer labeled examples<span>in Phase-2 training</span></p><a href="#results" aria-label="Source for 40 times fewer examples">↗</a></div>
+          <div><span class="stat-value">+1.6<span>%</span></span><p>offline ranking improvement<span>relative MRR vs. production</span></p><a href="#results" aria-label="Source for ranking improvement">↗</a></div>
+          <div><span class="stat-value">~⅓</span><p>of the original context<span>with negligible quality loss</span></p><a href="#context" aria-label="Explore context reduction">↗</a></div>
+        </div>
+      </section>
+
+      <section class="content-section chapter" id="problem" aria-labelledby="problem-title">
+        <div class="section-kicker"><span>01 / THE PROBLEM</span><a class="source-ref" href="GenRec-%20An%20LLM-Backed%20Recommendation%20Ranker%20at%20Netflix.pdf#page=1" target="_blank" rel="noopener">PAPER §1 <span>↗</span></a></div>
+        <div class="section-intro"><h2 id="problem-title">A familiar question.<br>A different way to answer it.</h2><p>You open Netflix. Thousands of titles are waiting. Which ones should come first? That’s a <button class="inline-term" data-term="Ranker">ranking</button> problem—and the old answer has become complicated.</p></div>
+        <div class="comparison-grid">
+          <article class="comparison-card traditional-card"><div class="card-eyebrow"><span class="small-number">A</span>THE TRADITIONAL APPROACH</div><h3>Engineer the signals.</h3><p>Turn behavior into thousands of handcrafted features. Build specialized models to combine them.</p><div class="feature-cloud" role="group" aria-label="Examples of engineered features"><span>watch_duration</span><span>genre_affinity</span><span>device_type</span><span>recency_score</span><span>title_popularity</span><span>interaction_…</span></div><div class="comparison-bottom"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-layers"/></svg>New use case → more custom machinery</div></article>
+          <article class="comparison-card genrec-card"><div class="card-eyebrow"><span class="small-number">B</span>THE GENREC APPROACH</div><h3>Give the model context.</h3><p>Describe the member’s behavior in language. Let a shared model learn the patterns that matter.</p><blockquote>“Watched two hours of Mindhunter. Added Stranger Things to their list. Watching on TV this evening.”</blockquote><div class="comparison-bottom"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>New use case → rethink the context</div></article>
+        </div>
+        <div class="margin-note"><span class="note-symbol">↳</span><p><strong>The shift to remember</strong> From designing every signal to deciding what the model should read. The paper calls this <button class="inline-term" data-term="Context engineering">context engineering</button>.</p></div>
+        <details class="deep-dive"><summary><span class="detail-plus">+</span>Why not ask a regular chatbot what to watch?<span class="detail-label">A GOOD QUESTION</span></summary><p>An off-the-shelf LLM can lean toward globally popular titles, miss personal preferences, or invent titles outside the catalog. GenRec addresses this with Netflix-specific training, recommendation objectives, and a scoring head whose outputs are restricted to catalog items. It is a trained ranker, rather than an open-ended chat prompt.</p></details>
+      </section>
+
+      <section class="content-section chapter" id="architecture" aria-labelledby="architecture-title">
+        <div class="section-kicker"><span>02 / INSIDE GENREC</span><a class="source-ref" href="GenRec-%20An%20LLM-Backed%20Recommendation%20Ranker%20at%20Netflix.pdf#page=5" target="_blank" rel="noopener">PAPER §4.5 <span>↗</span></a></div>
+        <div class="section-intro"><h2 id="architecture-title">From “what you watched”<br>to “what you might love.”</h2><p>The model turns a story into numbers. Its ranking head turns those numbers into an order. Open the scoring bench and see how one changes the other.</p></div>
+        <div class="interactive-panel score-lab" id="score-lab">
+          <div class="panel-toolbar"><span class="experiment-label"><span></span>THE SCORING BENCH</span><span class="illustrative-label">An explorable mathematical analogy</span></div>
+          <div class="score-intro"><h3>Change the representation.<br>Change the recommendations.</h3><p>Move a preference slider and watch the titles trade places. These three qualities make the idea tangible; GenRec’s real representations contain learned dimensions without these simple names.</p></div>
+          <div class="score-layout"><div class="taste-console"><div class="console-heading"><span>MEMBER REPRESENTATION</span><strong>h</strong></div><div id="taste-controls"></div><div class="taste-presets" role="group" aria-label="Example taste presets"><button data-taste="mystery">Mystery</button><button data-taste="scifi">Sci-fi</button><button data-taste="comfort">Comfort</button></div><button class="button button-primary score-run" id="score-run"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Trace the selected score</button><p>Move a slider. See which title rises.</p></div>
+          <div class="scoring-theater"><div class="scoring-column-head"><span>CATALOG ITEM</span><span>ITEM VECTOR <i>eᵢ</i></span><span>SCORE</span></div><div id="score-candidates" class="score-candidates"></div><div class="scoring-legend"><span><i></i>Mystery</span><span><i></i>Warmth</span><span><i></i>Sci-fi</span></div></div></div>
+          <p class="score-outcome" id="score-outcome" role="status"></p>
+          <details class="score-math-details technical-note" id="score-math-details"><summary><span>Inspect the calculation</span><span>Vectors, products &amp; their sum <i aria-hidden="true">+</i></span></summary><div class="score-inspector"><div><span class="small-eyebrow">SELECTED CATALOG ITEM</span><h4 id="inspected-title">Dark</h4></div><div id="score-products" class="score-products"></div><div class="score-sum"><span>TOY DOT PRODUCT</span><strong id="score-sum">0.00</strong></div></div><p class="score-math-note">The hero normalizes these scores into probabilities. This bench shows the raw scores; their order is the same. These three named dimensions are an illustrative stand-in for learned embeddings. Displayed values are rounded.</p></details>
+          <div class="panel-footer"><p class="score-note">Here, score = h · eᵢ. This is a teaching example; the paper does not specify GenRec’s exact scoring function.</p><span class="score-status" id="score-status" aria-live="polite">Ready to explore</span></div>
+        </div>
+        <div class="key-insight"><span class="insight-number">1</span><div><h3>One read. Scores for the whole catalog.</h3><p>At serving time, GenRec reads the input once and scores titles in a single forward pass. This <button class="inline-term" data-term="Prefill-only inference">prefill-only</button> design skips generating a recommendation one token at a time.</p></div><span class="insight-doodle" aria-hidden="true">↗</span></div>
+        <details class="deep-dive technical-note"><summary><span class="detail-plus">+</span>A closer look at the scoring head<span class="detail-label">TECHNICAL NOTE</span></summary><div><div class="equation">x = V(H, M, τ) &nbsp; → &nbsp; h = LLM(x)<br>sᵢ = φ(h, eᵢ) &nbsp; → &nbsp; π = rank(s)</div><p>The verbalizer V turns history H, metadata M, and context τ into text x. A hidden state at a pooling position gives a d-dimensional representation h. A learned scoring head φ combines h with each item embedding eᵢ. The backbone, head, and item embeddings are trained jointly. The paper leaves the exact scoring formula and pooling position unspecified.</p></div></details>
+      </section>
+
+      <section class="content-section chapter" id="training" aria-labelledby="training-title">
+        <div class="section-kicker"><span>03 / LEARNING TO RECOMMEND</span><a class="source-ref" href="GenRec-%20An%20LLM-Backed%20Recommendation%20Ranker%20at%20Netflix.pdf#page=4" target="_blank" rel="noopener">PAPER §§4.1–4.6 <span>↗</span></a></div>
+        <div class="section-intro"><h2 id="training-title">First, understand the world.<br>Then, learn what matters.</h2><p>Good language understanding is a starting point. Recommendation needs a second layer of learning—and a reason to value more than the next click.</p></div>
+        <div class="training-track" role="group" aria-label="Training phase"><div class="training-origin"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-layers"/></svg><span>Open-source<br>language model</span></div><span class="training-arrow">→</span><button class="training-phase active" data-phase="1" aria-pressed="true"><span class="card-eyebrow">PHASE 01</span><strong>Understand Netflix</strong><span>Foundation training</span><small>Build the knowledge</small></button><span class="training-arrow">→</span><button class="training-phase" data-phase="2" aria-pressed="false"><span class="card-eyebrow">PHASE 02</span><strong>Learn to rank</strong><span>Task-specific post-training</span><small>Keep the recommendations fresh</small></button></div>
+        <div class="training-detail" aria-live="polite"><div><span class="small-eyebrow" id="phase-label">PHASE 01 · THE FOUNDATION</span><h3 id="phase-title">Learn the catalog. Understand the member.</h3><p id="phase-description">Netflix adapts an open-source LLM on its own data, building content understanding, personalization, and language skills. This broad foundation is updated relatively infrequently.</p></div><div class="phase-result"><span id="phase-result-value">+10–20%</span><strong id="phase-result-label">offline MRR</strong><p id="phase-result-note">vs. using an off-the-shelf LLM as the backbone</p><span class="source-caption">Reported in §5.3 · Different baseline per phase</span></div></div>
+        <div class="reward-note"><div class="reward-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg></div><div><h3>A good click isn’t always a good outcome.</h3><p>Separate reward models estimate long-term value and help balance content types. Higher-value examples receive more weight during training, teaching GenRec to look beyond immediate engagement.</p></div></div>
+        <details class="deep-dive technical-note"><summary><span class="detail-plus">+</span>Two objectives, working together<span class="detail-label">TECHNICAL NOTE</span></summary><div><div class="equation">L = α L<sub>ranking</sub> + β L<sub>language</sub> + γ L<sub>miscellaneous</sub></div><p>Nonnegative weights sum to one. The catalog ranking loss learns from high-quality engagement labels; a language-modeling loss preserves textual understanding and prompt steering. Reward signals scale each example’s ranking loss. This is reward-weighted training; full reinforcement learning is explored only in preliminary experiments and future work. During deployed inference, only the ranking task is used.</p></div></details>
+      </section>
+
+      <section class="content-section chapter" id="context" aria-labelledby="context-title">
+        <div class="section-kicker"><span>04 / CONTEXT ENGINEERING</span><a class="source-ref" href="GenRec-%20An%20LLM-Backed%20Recommendation%20Ranker%20at%20Netflix.pdf#page=7" target="_blank" rel="noopener">PAPER §§4.3, 5.4 <span>↗</span></a></div>
+        <div class="section-intro"><h2 id="context-title">More history isn’t always<br><em>more understanding.</em></h2><p>Every token costs computation. The trick is to keep the signals that matter and let the noise go. Try editing the context below.</p></div>
+        <div class="interactive-panel context-panel">
+          <div class="panel-toolbar"><span class="experiment-label"><span></span>THE CONTEXT EDITOR</span><button class="text-button" id="context-reset"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reset"/></svg>Reset</button></div>
+          <div class="context-editor"><div class="context-controls"><span class="small-eyebrow">MAKE ROOM FOR THE GOOD STUFF</span><label class="context-option"><input type="checkbox" id="omit-noise" checked><span><strong>Skip the noisy clicks</strong><small>Remove brief, low-signal activity.</small></span><span class="option-tag">OMIT</span></label><label class="context-option"><input type="checkbox" id="compress-binge" checked><span><strong>Summarize the binge</strong><small>One meaningful event, fewer repeats.</small></span><span class="option-tag">COMPRESS</span></label><label class="context-option"><input type="checkbox" id="keep-detail" checked><span><strong>Keep meaningful details</strong><small>Long plays, likes, and useful metadata.</small></span><span class="option-tag">RETAIN</span></label><p class="context-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>A simplified example. Real event selection is more nuanced.</p></div><div class="context-output"><div class="prompt-heading"><span>WHAT THE MODEL READS</span><span class="prompt-indicator"></span></div><div class="context-prompt" id="context-prompt" aria-live="polite"></div><div class="token-meter"><div><span>Words in this prompt</span><strong id="context-word-count">—</strong></div><div class="token-track"><span id="context-token-bar"></span></div><p id="context-feedback">Useful signal, less repetition.</p></div></div></div>
+          <div class="panel-footer"><span class="illustrative-label">Illustrative prompt · word count is not a model token count</span></div>
+        </div>
+        <div class="compression-result"><div><span class="small-eyebrow">WHAT THE PAPER ACTUALLY FOUND</span><div class="compression-numbers"><span>5,000<small>tokens</small></span><span class="compression-arrow">⟶</span><span>1,700<small>tokens</small></span></div></div><p>Roughly <strong>one-third of the context</strong>, with negligible offline quality loss. Serving cost also fell to roughly one-third in the reported experiment.</p></div>
+        <div class="margin-note"><span class="note-symbol">↳</span><p><strong>Think editing, not truncating.</strong> Keep valuable recent events, compress repeated behavior, and add detail selectively for unfamiliar or newly released titles.</p></div>
+      </section>
+
+      <section class="content-section chapter" id="results" aria-labelledby="results-title">
+        <div class="section-kicker"><span>05 / THE EVIDENCE</span><a class="source-ref" href="GenRec-%20An%20LLM-Backed%20Recommendation%20Ranker%20at%20Netflix.pdf#page=6" target="_blank" rel="noopener">PAPER §5 <span>↗</span></a></div>
+        <div class="section-intro"><h2 id="results-title">Promising results.<br>The context matters here, too.</h2><p>GenRec went up against a mature production ranker. The findings are encouraging—but offline scores and real member outcomes tell different parts of the story.</p></div>
+        <div class="results-tabs segmented" role="group" aria-label="Results view"><button data-results="offline" aria-controls="offline-results" aria-pressed="true">Offline evaluation</button><button data-results="online" aria-controls="online-results" aria-pressed="false">Live A/B test</button></div>
+        <div id="offline-results" class="results-view" role="region" aria-label="Offline evaluation results"><div class="results-feature"><div><span class="small-eyebrow">RANKING QUALITY · RELATIVE MRR</span><div class="result-big">+1.6<span>%</span></div><p>over the production baseline</p></div><div class="data-comparison"><div class="data-comparison-title"><span>Phase-2 labeled training examples</span><span>Normalized</span></div><div class="data-bar-row"><span>Production</span><div class="data-bar-track"><span style="width:100%"></span></div><strong>40×</strong></div><div class="data-bar-row genrec-data"><span>GenRec</span><div class="data-bar-track"><span style="width:2.5%"></span></div><strong>1×</strong></div><p>About 40× fewer labels in Phase 2. Foundation training still contributes prior knowledge and cost.</p></div></div><p class="evidence-footnote">§5.1 · Approximate reported values. “Fewer labels” does not mean 40× less total training data or compute.</p></div>
+        <div id="online-results" class="results-view" role="region" aria-label="Live A/B test results" hidden><div class="online-meta"><span><strong>~10%</strong> of Netflix traffic</span><span><strong>4 weeks</strong> of testing</span><span>Key <strong>batch-compute</strong> surfaces</span></div><div class="online-metrics"><div><span class="small-eyebrow">SHORT-TERM HOMEPAGE ENGAGEMENT</span><span class="online-value">+0.115%</span><p>p = 3.1 × 10⁻¹⁰</p></div><div><span class="small-eyebrow">LONG-TERM CORE METRIC</span><span class="online-value">+0.006%</span><p>p = 0.025</p></div></div><p class="evidence-footnote">§5.1, Figure 3 · Both reported lifts are statistically significant. The long-term core metric’s exact definition is not disclosed.</p></div>
+        <div class="mrr-explainer"><div><span class="small-eyebrow">MAKE THE METRIC CLICK</span><h3>What does a better rank mean?</h3><p>If the title someone actually engages with appears earlier, its reciprocal rank is higher. <button class="inline-term" data-term="MRR">MRR</button> averages that value across requests.</p></div><div class="mrr-control" role="group" aria-label="Reciprocal rank example"><label for="mrr-rank">The engaged title appears at <strong id="mrr-rank-label">rank 3</strong></label><input type="range" id="mrr-rank" min="1" max="5" step="1" value="3"><div class="mrr-positions" aria-hidden="true"><span>1st</span><span>2nd</span><span>3rd</span><span>4th</span><span>5th</span></div><div class="mrr-value" aria-live="polite"><span>RECIPROCAL RANK</span><strong id="mrr-value">1 / 3 = 0.333</strong></div></div></div>
+        <details class="deep-dive"><summary><span class="detail-plus">+</span>What happens when you scale it up?<span class="detail-label">PAPER §5.2</span></summary><p>Across the tested range of 1× to 20× the smallest Phase-2 dataset, more data consistently improved offline MRR for both roughly 1B- and 10B-parameter models. Larger backbones also performed better under a fixed training budget. But larger models and longer contexts cost more to serve. The practical goal is a useful balance of quality and cost, rather than the largest possible model.</p></details>
+        <details class="deep-dive"><summary><span class="detail-plus">+</span>What these results don’t tell us<span class="detail-label">READ WITH CARE</span></summary><p>The paper tests selected batch-compute recommendation surfaces; it does not establish a replacement for every Netflix recommender or an interactive real-time latency target. It does not disclose the exact foundation model, deployed model size, absolute dataset sizes, or dollar costs. Gains from different training phases use different baselines and should not be added together.</p></details>
+      </section>
+
+      <section class="content-section chapter" id="takeaways" aria-labelledby="takeaways-title">
+        <div class="section-kicker"><span>06 / THE BIGGER PICTURE</span><a class="source-ref" href="GenRec-%20An%20LLM-Backed%20Recommendation%20Ranker%20at%20Netflix.pdf#page=8" target="_blank" rel="noopener">PAPER §§6–7 <span>↗</span></a></div>
+        <div class="section-intro"><h2 id="takeaways-title">The real change is<br><em>what we choose to build.</em></h2><p>GenRec isn’t just a different model. It suggests a different place to spend engineering effort.</p></div>
+        <div class="takeaway-list"><article><span>01</span><div><h3>The prompt becomes the feature vector.</h3><p>Choose what the model reads, how it is expressed, and which information earns its place in the context window.</p></div><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></article><article><span>02</span><div><h3>Share a foundation. Specialize the learning.</h3><p>A common language-model backbone can support different tasks through focused post-training, instead of rebuilding everything.</p></div><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></article><article><span>03</span><div><h3>Efficiency is part of the architecture.</h3><p>Model size, useful context, and prefill-only scoring all shape whether a promising idea can work at scale.</p></div><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></article></div>
+        <div class="knowledge-check"><div class="quiz-heading"><span class="experiment-label"><span></span>ONE LAST THOUGHT</span><span>Check your intuition</span></div><h3>At serving time, what does GenRec produce?</h3><div class="quiz-options" role="group" aria-label="Answer options"><button data-answer="text"><span>A</span>A chat response with suggested movie titles</button><button data-answer="scores"><span>B</span>Scores that order the catalog’s items</button><button data-answer="features"><span>C</span>A new set of handcrafted features</button></div><p class="quiz-feedback" id="quiz-feedback" aria-live="polite">Choose an answer to see the explanation.</p></div>
+        <div class="closing-note"><span class="closing-spark" aria-hidden="true">✳</span><p>A watch history is a collection of signals.<br><em>GenRec learns to read between them.</em></p><a class="button button-primary" href="GenRec-%20An%20LLM-Backed%20Recommendation%20Ranker%20at%20Netflix.pdf" target="_blank" rel="noopener">Now, read the paper<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></div>
+        <div class="source-card"><span class="small-eyebrow">THE SOURCE, ALWAYS IN THE MARGIN</span><h3>GenRec: An LLM-Backed Recommendation Ranker at Netflix</h3><p>Ying Li, Shradha Sehgal, Arjun Rao, Rein Houthooft, Yunan Hu, Yaochen Zhu, Sourabh Medapati, Yun Li, Linas Baltrunas, Grace Huang, Ashish Rastogi, and Kamelia Aryafar.</p><div><span>arXiv:2608.10257v2 · 21 August 2026</span><a href="GenRec-%20An%20LLM-Backed%20Recommendation%20Ranker%20at%20Netflix.pdf" target="_blank" rel="noopener">Open source PDF ↗</a></div></div>
+      </section>
+      <footer class="site-footer"><a class="footer-brand" href="#overview">margin.</a><p>An independent explainer. Not affiliated with Netflix.<br>Diagrams and interactive examples are simplified for learning.</p><a href="#overview">Back to the top ↑</a></footer>
+    </main>
+  </div>
+
+  <dialog id="glossary-dialog" class="glossary-dialog" aria-labelledby="glossary-title"><div class="dialog-header"><span class="small-eyebrow">A LITTLE HELP IN THE MARGIN</span><button class="icon-button" id="glossary-close" aria-label="Close glossary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button></div><h2 id="glossary-title">A little glossary.</h2><p>Big ideas, in everyday language.</p><label class="search-label" for="glossary-search">Find a term</label><input id="glossary-search" type="search" placeholder="Try “ranking” or “context”…" autocomplete="off"><div id="glossary-entries" aria-live="polite"></div><p id="glossary-empty" hidden>No matching terms. Try a broader search.</p></dialog>
+  <noscript><div class="noscript-note">The full explanation is readable here. Enable JavaScript to explore the interactive examples.</div></noscript>
+</body>
+</html>

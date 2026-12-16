@@ -1,0 +1,17 @@
+{
+  "name": "margin-genrec",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An interactive, paper-grounded guide to Netflix's GenRec recommendation ranker.",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node server.mjs --dist",
+    "check": "node --check app.js && node --check experience.js && node --check visual-labs.js && node --check context-lab.js && node --check serving-lab.js && node --check server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
